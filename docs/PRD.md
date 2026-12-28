@@ -2,7 +2,7 @@
 
 ## 1. Deskripsi
 
-WBHouse adalah website gym yang membantu calon member ataupun member untuk mengenal fasilitas, melihat jadwal kelas, membandingkan paket membership, dan menghubungi gym. Website dibuat secara bertahap, dengan dokumentasi dan database yang bisa dikembangkan.
+WBGYM adalah website gym yang membantu calon member ataupun member untuk mengenal fasilitas, melihat jadwal kelas, membandingkan paket membership, dan menghubungi gym. Website dibuat secara bertahap, dengan dokumentasi dan database yang bisa dikembangkan.
 
 ## 2. Tujuan
 
