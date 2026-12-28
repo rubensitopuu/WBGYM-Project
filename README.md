@@ -33,4 +33,11 @@ app/        route, root layout, metadata, dan global stylesheet
 src/        komponen halaman
 ```
 
-Konten di tahap template masih berupa placeholder visual. Jadwal dan membership dinamis, database, API, autentikasi, serta reservasi akan dikerjakan pada fase berikutnya.
+## Fitur MVP saat ini
+
+- Jadwal kelas contoh dengan filter hari.
+- Katalog Basic, Pro, dan VIP dengan pilihan tagihan bulanan/tahunan.
+- Profil pelatih, area studio, dan kontak.
+- Layout responsif dengan menu mobile.
+
+Data contoh berada di `src/data/gymData.js`. Harga, slot, nama pelatih, email, dan jam operasional belum merupakan data operasional WBGYM. Database, API, autentikasi, dan reservasi online masuk fase berikutnya.

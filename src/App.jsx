@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { classSessions, coaches, formatRupiah, membershipPlans, studioAreas, weekdays } from './data/gymData.js';
 
 const navigation = [
   ['Kelas', '#kelas'],
@@ -50,31 +51,32 @@ function Hero() {
         <div className="hero-coordinate">06°12' S<br />106°49' E</div>
       </div>
       <div className="hero-content">
-        <p className="eyebrow"><span className="status-dot" /> Ruang latihan untuk semua level</p>
+        <p className="eyebrow"><span className="status-dot" /> Menyediakan Ruang latihan terbaik untukmu </p>
         <h1 id="hero-title">BUILD YOUR<br /><span>STRONGEST</span><br />SELF.</h1>
         <div className="hero-bottom">
-          <p>Latih tubuh. Bangun disiplin.<br />Temukan kekuatanmu di WBGYM.</p>
-          <a className="button button-primary" href="#membership">Jelajahi WBGYM <ArrowIcon /></a>
+          <p>Bentuk otot, Bangun Jiwamu.<br />Temukan dirimu di WBGYM.</p>
+          <a className="button button-primary" href="#membership">Lihat membership <ArrowIcon /></a>
         </div>
       </div>
-      <p className="hero-index">01 — 05 <span>SCROLL TO EXPLORE ↓</span></p>
+      <p className="hero-index"> <span>SCROLL TO EXPLORE ↓</span></p>
     </section>
   );
 }
 
+//kelas section
 function IntroStrip() {
   return (
     <section className="intro-strip page-gutter" aria-label="Keunggulan WBGYM">
-      <p>BUILT FOR <span>PROGRESS</span></p>
-      <p>LATIHAN TERARAH <b>✳</b> PELATIH BERPENGALAMAN <b>✳</b> KOMUNITAS KUAT</p>
+      <p>BUILD THE <span> MUSCLES </span></p>
+      <p>LATIHAN TERARAH <b>|</b> PELATIH BERPENGALAMAN <b>|</b> KOMUNITAS </p>
     </section>
   );
 }
 
-function SectionIntro({ number, title, description, id }) {
+function SectionHeading({ number, eyebrow, title, description }) {
   return (
-    <div className="section-intro" id={id}>
-      <p className="eyebrow">{number} / WBGYM</p>
+    <div className="section-heading">
+      <p className="eyebrow">{number} / {eyebrow}</p>
       <div>
         <h2>{title}</h2>
         <p className="section-description">{description}</p>
@@ -83,32 +85,168 @@ function SectionIntro({ number, title, description, id }) {
   );
 }
 
-function PreviewSections() {
+function ScheduleSection() {
+  const [selectedDay, setSelectedDay] = useState('senin');
+  const sessions = classSessions.filter((session) => session.day === selectedDay);
+  const selectedLabel = weekdays.find((day) => day.id === selectedDay)?.label;
+
   return (
-    <main>
-      <section className="preview-section page-gutter" id="kelas">
-        <SectionIntro number="01" title={<>TRAIN WITH<br />INTENTION.</>} description="Kelas dan program latihan yang dirancang untuk membantumu terus berkembang." />
-        <div className="preview-line"><span>Jadwal kelas mingguan</span><a href="#kontak">Lihat jadwal <ArrowIcon /></a></div>
-      </section>
-      <section className="preview-section membership-preview page-gutter" id="membership">
-        <SectionIntro number="02" title={<>FIND YOUR<br />RHYTHM.</>} description="Pilih akses latihan yang sesuai dengan tujuan dan ritme hidupmu." />
-        <div className="preview-line"><span>Paket membership WBGYM</span><a href="#kontak">Bandingkan paket <ArrowIcon /></a></div>
-      </section>
-      <section className="preview-section page-gutter" id="pelatih">
-        <SectionIntro number="03" title={<>STRONGER,<br />TOGETHER.</>} description="Pelatih yang siap mendukung prosesmu, dari langkah pertama hingga target berikutnya." />
-        <div className="preview-line"><span>Kenali tim pelatih kami</span><a href="#kontak">Temui pelatih <ArrowIcon /></a></div>
-      </section>
-      <section className="studio-band page-gutter" id="studio">
-        <p className="eyebrow">04 / STUDIO</p>
-        <h2>YOUR SPACE<br />TO GET STRONG.</h2>
-        <p>Area latihan yang dibuat untuk fokus, bergerak, dan bertumbuh.</p>
-      </section>
-      <footer className="site-footer page-gutter" id="kontak">
-        <a className="wordmark" href="#beranda">WB<span>GYM</span></a>
-        <p>Siap mulai perjalananmu?<br /><a href="mailto:hello@wbgym.id">Hubungi tim WBGYM <ArrowIcon /></a></p>
-        <span className="footer-note">© 2026 WBGYM · BUILD YOUR STRONGEST SELF</span>
-      </footer>
-    </main>
+    <section className="content-section page-gutter" id="kelas">
+      <SectionHeading
+        eyebrow="Kelas"
+        title={<>TRAIN WITH<br />INTENTION.</>}
+        description="Pilih hari latihanmu dan temukan sesi kekuatan, conditioning, serta recovery bersama pelatih terbaik WBGYM."
+      />
+      <div className="schedule-toolbar">
+        <div className="day-tabs" role="group" aria-label="Pilih hari kelas">
+          {weekdays.map((day) => (
+            <button
+              aria-pressed={selectedDay === day.id}
+              className={`day-tab${selectedDay === day.id ? ' is-active' : ''}`}
+              id={`tab-${day.id}`}
+              key={day.id}
+              onClick={() => setSelectedDay(day.id)}
+              type="button"
+            >
+              {day.label}
+            </button>
+          ))}
+        </div>
+        <p className="schedule-count"><span className="status-dot" /> {sessions.length} kelas · {selectedLabel}</p>
+      </div>
+      <div className="schedule-labels" aria-hidden="true">
+        <span>Waktu</span><span>Kelas & kategori</span><span>Coach</span><span>Area & slot</span><span>Kelas</span>
+      </div>
+      <div className="schedule-list" aria-live="polite">
+        {sessions.length ? sessions.map((session) => (
+          <article className="class-row" key={session.id}>
+            <div className="class-time"><strong>{session.time}</strong><span>{session.duration} min</span></div>
+            <div className="class-name"><h3>{session.name}</h3><span className="category-chip">{session.category}</span></div>
+            <p className="class-coach">Coach {session.coach}</p>
+            <div className="class-area"><span>{session.area}</span><span className={session.slots <= 3 ? 'slot-count is-low' : 'slot-count'}><i />{session.slots} slot tersisa</span></div>
+            <a className="button button-small" href="#kontak" aria-label={`Tanyakan kelas ${session.name} pukul ${session.time}`}>Lihat kelas <ArrowIcon /></a>
+          </article>
+        )) : (
+          <p className="empty-schedule">Belum ada kelas terjadwal untuk {selectedLabel}. Coba pilih hari lainnya.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+//membership section
+function MembershipSection() {
+  const [billing, setBilling] = useState('monthly');
+
+  return (
+    <section className="membership-section page-gutter" id="membership">
+      <SectionHeading
+        eyebrow="Membership"
+        title={<>FIND YOUR<br />SOUL.</>}
+        description="Tiga tingkat akses untuk mendukung disiplin latihanmu, dari sesi mandiri hingga pendampingan personal."
+      />
+      <div className="membership-toolbar">
+        <p className="eyebrow">Pilih periode pembayaran</p>
+        <div className="billing-toggle" role="group" aria-label="Periode pembayaran">
+          <button className={billing === 'monthly' ? 'is-active' : ''} onClick={() => setBilling('monthly')} type="button" aria-pressed={billing === 'monthly'}>Bulanan</button>
+          <button className={billing === 'yearly' ? 'is-active' : ''} onClick={() => setBilling('yearly')} type="button" aria-pressed={billing === 'yearly'}>Tahunan <span>−20%</span></button>
+        </div>
+      </div>
+      <div className="plan-grid">
+        {membershipPlans.map((plan) => {
+          const price = billing === 'yearly' ? Math.round(plan.monthly * 0.8) : plan.monthly;
+          const yearlyTotal = price * 12;
+          return (
+            <article className={`plan-card${plan.popular ? ' is-popular' : ''}`} key={plan.id}>
+              <div className="plan-topline"><span>Tier {plan.level}</span><span className="plan-label">{plan.label}</span></div>
+              <h3>{plan.name}</h3>
+              <p className="plan-description">{plan.description}</p>
+              <div className="plan-price">
+                <p><span>Rp</span> {formatRupiah(price)} <small>/ bulan</small></p>
+                <span>{billing === 'yearly' ? `Ditagih Rp ${formatRupiah(yearlyTotal)} per tahun` : 'dapat berhenti kapan saja'}</span>
+              </div>
+              <ul>{plan.features.map((feature) => <li key={feature}><span aria-hidden="true">✓</span>{feature}</li>)}</ul>
+              <a className={`button plan-button${plan.popular ? ' button-primary' : ''}`} href="#kontak">Pilih {plan.name} <ArrowIcon /></a>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+//coaches section
+function CoachesSection() {
+  return (
+    <section className="content-section page-gutter" id="pelatih">
+      <SectionHeading
+        eyebrow="Pelatih"
+        title={<>BE<br />STRONGER.</>}
+        description="Kami punya coach sertifikasi yang siap membantumu berlatih dengan teknik yang baik dan progres yang terarah."
+      />
+      <div className="coach-grid">
+        {coaches.map((coach, index) => (
+          <article className="coach-card" key={coach.initials}>
+            <div className={`coach-mark coach-mark-${index + 1}`} aria-hidden="true"><span>{coach.initials}</span><i /></div>
+            <p className="eyebrow">{coach.specialty}</p>
+            <h3>{coach.name}</h3>
+            <p>{coach.note}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function StudioSection() {
+  return (
+    <section className="studio-section page-gutter" id="studio">
+      <div className="studio-heading">
+        <p className="eyebrow">/ Studio WBGYM</p>
+        <h2>YOUR SPACE<br />TO GET THE MUSCLES.</h2>
+        <p>Ruang latihan yang dibuat untuk fokus, bergerak, dan bertumbuh.</p>
+      </div>
+      <div className="studio-grid">
+        {studioAreas.map((area) => (
+          <article className="studio-card" key={area.number}>
+            <span className="studio-number">{area.number}</span>
+            <h3>{area.title}</h3>
+            <p>{area.description}</p>
+            <span className="studio-card-mark" aria-hidden="true"></span>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ContactSection() {
+  return (
+    <section className="contact-section page-gutter" id="kontak">
+      <p className="eyebrow">/ Mulai perjalananmu</p>
+      <div className="contact-layout">
+        <h2>READY TO<br /><span>SHOW UP?</span></h2>
+        <div className="contact-copy">
+          <p> Hubungi tim WBGYM untuk mendapatkan informasi dan mengatur kunjungan lebih lanjut.</p>
+          <a className="button button-primary" href="mailto:wbgymindonesia@gmail.com?subject=Informasi%20WBGYM">Hubungi WBGYM <ArrowIcon /></a>
+        </div>
+      </div>
+      <div className="contact-details">
+        <div><span>Email</span><a href="mailto:wbgymindonesia@gmail.com">wbgymindonesia@gmail.com</a></div>
+        <div><span>Jam operasional</span><p>Setiap hari · 06:00–22:00</p></div>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="site-footer page-gutter">
+      <a className="wordmark" href="#beranda">WB<span>GYM</span></a>
+      <p>Build your strongest self.</p>
+      <span className="footer-note">© 2026 WBGYM · SEMUA HAK DILINDUNGI</span>
+      <a className="back-to-top" href="#beranda">Kembali ke atas ↑</a>
+    </footer>
   );
 }
 
@@ -118,7 +256,14 @@ export default function App() {
       <Header />
       <Hero />
       <IntroStrip />
-      <PreviewSections />
+      <main>
+        <ScheduleSection />
+        <MembershipSection />
+        <CoachesSection />
+        <StudioSection />
+        <ContactSection />
+      </main>
+      <Footer />
     </>
   );
 }
