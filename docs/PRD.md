@@ -68,7 +68,7 @@ Database relasional direncanakan dengan tabel:
 
 ## 8. Asumsi teknis
 
-- Implementasi akan memakai React + Vite untuk antarmuka dan PostgreSQL untuk database.
+- Implementasi akan memakai Next.js App Router dengan JavaScript untuk antarmuka dan PostgreSQL untuk database.
 - API/backend ditambahkan saat fitur data dinamis dan autentikasi dikerjakan; kredensial database tidak boleh ditaruh di frontend.
 - Selama tahap UI awal, konten contoh dapat disimpan sebagai data lokal yang terpisah dari komponen.
 - Bahasa utama UI adalah Indonesia; nama kelas/brand menggunakan istilah Inggris.
