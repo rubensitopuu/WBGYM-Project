@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { classSessions, coaches, formatRupiah, membershipPlans, studioAreas, weekdays } from './data/gymData.js';
 
 const navigation = [
@@ -48,13 +48,12 @@ function Hero() {
         <div className="hero-orbit hero-orbit-one" />
         <div className="hero-orbit hero-orbit-two" />
         <div className="hero-cross">WB<span>GYM</span></div>
-        <div className="hero-coordinate">06°12' S<br />106°49' E</div>
       </div>
       <div className="hero-content">
         <p className="eyebrow"><span className="status-dot" /> Menyediakan Ruang latihan terbaik untukmu </p>
         <h1 id="hero-title">BUILD YOUR<br /><span>STRONGEST</span><br />SELF.</h1>
         <div className="hero-bottom">
-          <p>Bentuk otot, Bangun Jiwamu.<br />Temukan dirimu di WBGYM.</p>
+          <p>Bentuk otot dan<br />Temukan dirimu di WBGYM.</p>
           <a className="button button-primary" href="#membership">Lihat membership <ArrowIcon /></a>
         </div>
       </div>
@@ -87,8 +86,29 @@ function SectionHeading({ number, eyebrow, title, description }) {
 
 function ScheduleSection() {
   const [selectedDay, setSelectedDay] = useState('senin');
-  const sessions = classSessions.filter((session) => session.day === selectedDay);
+  const [sessionsData, setSessionsData] = useState(classSessions);
+  const [dataSource, setDataSource] = useState('sample');
+  const sessions = sessionsData.filter((session) => session.day === selectedDay);
   const selectedLabel = weekdays.find((day) => day.id === selectedDay)?.label;
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/classes', { cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error('Class API unavailable');
+        return response.json();
+      })
+      .then((payload) => {
+        if (!active || !Array.isArray(payload.classes)) return;
+        setSessionsData(payload.classes);
+        setDataSource('database');
+      })
+      .catch(() => {
+        if (active) setDataSource('sample');
+      });
+
+    return () => { active = false; };
+  }, []);
 
   return (
     <section className="content-section page-gutter" id="kelas">
@@ -130,6 +150,7 @@ function ScheduleSection() {
           <p className="empty-schedule">Belum ada kelas terjadwal untuk {selectedLabel}. Coba pilih hari lainnya.</p>
         )}
       </div>
+      <p className="demo-note">{dataSource === 'database' ? 'Jadwal dimuat dari database WBGYM.' : 'Menampilkan data contoh. Hubungkan PostgreSQL untuk memuat jadwal dari database.'}</p>
     </section>
   );
 }
@@ -137,6 +158,22 @@ function ScheduleSection() {
 //membership section
 function MembershipSection() {
   const [billing, setBilling] = useState('monthly');
+  const [plans, setPlans] = useState(membershipPlans);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/membership-plans', { cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error('Membership API unavailable');
+        return response.json();
+      })
+      .then((payload) => {
+        if (active && Array.isArray(payload.plans) && payload.plans.length) setPlans(payload.plans);
+      })
+      .catch(() => {});
+
+    return () => { active = false; };
+  }, []);
 
   return (
     <section className="membership-section page-gutter" id="membership">
@@ -153,7 +190,7 @@ function MembershipSection() {
         </div>
       </div>
       <div className="plan-grid">
-        {membershipPlans.map((plan) => {
+        {plans.map((plan) => {
           const price = billing === 'yearly' ? Math.round(plan.monthly * 0.8) : plan.monthly;
           const yearlyTotal = price * 12;
           return (
@@ -177,6 +214,23 @@ function MembershipSection() {
 
 //coaches section
 function CoachesSection() {
+  const [coachData, setCoachData] = useState(coaches);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/coaches', { cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error('Coach API unavailable');
+        return response.json();
+      })
+      .then((payload) => {
+        if (active && Array.isArray(payload.coaches) && payload.coaches.length) setCoachData(payload.coaches);
+      })
+      .catch(() => {});
+
+    return () => { active = false; };
+  }, []);
+
   return (
     <section className="content-section page-gutter" id="pelatih">
       <SectionHeading
@@ -185,7 +239,7 @@ function CoachesSection() {
         description="Kami punya coach sertifikasi yang siap membantumu berlatih dengan teknik yang baik dan progres yang terarah."
       />
       <div className="coach-grid">
-        {coaches.map((coach, index) => (
+        {coachData.map((coach, index) => (
           <article className="coach-card" key={coach.initials}>
             <div className={`coach-mark coach-mark-${index + 1}`} aria-hidden="true"><span>{coach.initials}</span><i /></div>
             <p className="eyebrow">{coach.specialty}</p>
@@ -199,6 +253,23 @@ function CoachesSection() {
 }
 
 function StudioSection() {
+  const [areas, setAreas] = useState(studioAreas);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/studio-areas', { cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error('Studio API unavailable');
+        return response.json();
+      })
+      .then((payload) => {
+        if (active && Array.isArray(payload.areas) && payload.areas.length) setAreas(payload.areas);
+      })
+      .catch(() => {});
+
+    return () => { active = false; };
+  }, []);
+
   return (
     <section className="studio-section page-gutter" id="studio">
       <div className="studio-heading">
@@ -207,7 +278,7 @@ function StudioSection() {
         <p>Ruang latihan yang dibuat untuk fokus, bergerak, dan bertumbuh.</p>
       </div>
       <div className="studio-grid">
-        {studioAreas.map((area) => (
+        {areas.map((area) => (
           <article className="studio-card" key={area.number}>
             <span className="studio-number">{area.number}</span>
             <h3>{area.title}</h3>

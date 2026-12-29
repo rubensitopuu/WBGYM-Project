@@ -31,7 +31,7 @@ export const membershipPlans = [
   {
     id: 'basic', name: 'Basic', level: '01', label: 'Akses gym', monthly: 250000,
     description: 'Latihan mandiri dengan akses penuh ke area gym.',
-    features: ['Akses gym setiap hari, 06:00–22:00', 'Program latihan pemula', '1 sesi orientasi bersama pelatih'],
+    features: ['Akses gym setiap hari, 06:00 - 22:00', 'Program latihan pemula', '1 sesi orientasi bersama pelatih'],
   },
   {
     id: 'pro', name: 'Pro', level: '02', label: 'Paling populer', monthly: 325000,

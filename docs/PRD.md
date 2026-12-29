@@ -60,7 +60,9 @@ Database relasional direncanakan dengan tabel:
 
 - `members`: profil anggota dan kredensial akun (password disimpan dalam bentuk hash saat autentikasi diimplementasikan).
 - `coaches`: data pelatih.
+- `studio_areas`: area/fasilitas studio yang ditampilkan di website.
 - `class_types`: jenis kelas dan deskripsi.
+- `class_schedules`: pola kelas mingguan berulang, coach, jam, area, dan kapasitas.
 - `class_sessions`: kelas terjadwal, pelatih, waktu, lokasi, dan kapasitas.
 - `reservations`: hubungan anggota dengan sesi kelas beserta status reservasi.
 - `membership_plans`: paket, harga, periode, dan status aktif.
