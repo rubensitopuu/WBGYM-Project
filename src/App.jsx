@@ -17,6 +17,21 @@ function ArrowIcon() {
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [member, setMember] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .then((payload) => {
+        if (active) setMember(payload?.member ?? null);
+      })
+      .catch(() => {
+        if (active) setMember(null);
+      });
+
+    return () => { active = false; };
+  }, []);
 
   return (
     <header className="site-header">
@@ -35,7 +50,10 @@ function Header() {
         {navigation.map(([label, href]) => (
           <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>
         ))}
-        <a className="nav-cta" href="#membership" onClick={() => setMenuOpen(false)}>Gabung <ArrowIcon /></a>
+        <a className="nav-cta" href={member ? '/akun' : '/login'} onClick={() => setMenuOpen(false)}>
+          {member ? 'Akun anggota' : 'Masuk'} <ArrowIcon />
+        </a>
+        <a className="nav-join" href="#membership" onClick={() => setMenuOpen(false)}>Gabung <ArrowIcon /></a>
       </nav>
     </header>
   );

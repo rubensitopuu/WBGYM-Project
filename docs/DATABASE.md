@@ -14,12 +14,14 @@ coaches ───────────────┐
 class_types ───────────┘
 
 members ─── member_memberships ─── membership_plans
+members ─── member_sessions
 
 studio_areas (catalog area studio)
 ```
 
 - `coaches`: profil pelatih.
 - `members`: calon akun anggota; password hanya disimpan sebagai `password_hash` saat autentikasi dibuat.
+- `member_sessions`: token session anggota disimpan sebagai SHA-256 hash, dengan waktu kedaluwarsa dan pencabutan.
 - `class_types`: katalog jenis kelas.
 - `class_schedules`: jadwal mingguan berulang, memakai nomor hari ISO (Senin `1` sampai Minggu `7`).
 - `class_sessions`: sesi bertanggal yang nantinya dibuat dari jadwal mingguan untuk proses reservasi.
@@ -58,8 +60,11 @@ Migration `002_studio_areas.sql` menggambarkan struktur ini untuk setup baru dan
    ```powershell
    psql -U postgres -d wbgym -f db/migrations/001_initial_schema.sql
    psql -U postgres -d wbgym -f db/migrations/002_studio_areas.sql
+   psql -U postgres -d wbgym -f db/migrations/003_member_sessions.sql
    psql -U postgres -d wbgym -f db/seed.sql
    ```
+
+Jika database sudah memiliki tabel dari migration `001` dan `002`, jangan ulangi keduanya. Terapkan hanya migration baru yang belum ada di database, misalnya `003_member_sessions.sql` untuk fitur akun.
 
 5. Jalankan Next.js dengan `npm run dev`. Untuk mengecek koneksi API, buka:
    - `http://localhost:3000/api/classes`
@@ -70,6 +75,16 @@ Migration `002_studio_areas.sql` menggambarkan struktur ini untuk setup baru dan
 
 Seed bisa dijalankan ulang untuk memperbarui data contoh tanpa membuat duplikat. Untuk database yang sudah berisi tabel/data, periksa skemanya terlebih dahulu dan jangan menjalankan ulang migration secara otomatis. Perubahan skema baru dibuat dalam file migration bernomor berikutnya.
 
+### Database yang sudah memiliki migration 001 dan 002
+
+Fitur akun membutuhkan tabel baru `member_sessions`. Terapkan hanya migration tambahan ini setelah memastikan `members` sudah tersedia:
+
+```powershell
+psql -U postgres -d wbgym -f db/migrations/003_member_sessions.sql
+```
+
+Migration ini hanya membuat tabel session dan index. Tidak mengubah atau menghapus baris anggota yang sudah ada.
+
 ## API MVP
 
 | Method | Endpoint | Hasil |
@@ -79,12 +94,19 @@ Seed bisa dijalankan ulang untuk memperbarui data contoh tanpa membuat duplikat.
 | GET | `/api/membership-plans` | Paket aktif berdasarkan urutan tier. |
 | GET | `/api/coaches` | Pelatih aktif. |
 | GET | `/api/studio-areas` | Area/fasilitas aktif berdasarkan urutan tampil. |
+| POST | `/api/auth/register` | Membuat akun anggota dan session. |
+| POST | `/api/auth/login` | Memeriksa kredensial dan membuat session. |
+| GET | `/api/auth/me` | Mengembalikan profil anggota pada session aktif. |
+| POST | `/api/auth/logout` | Mencabut session aktif dan menghapus cookie. |
 
-Endpoint mengembalikan HTTP `503` bila koneksi database belum tersedia dan tidak membocorkan detail koneksi ke browser. UI tetap memakai data lokal contoh saat API belum tersedia. Endpoint perubahan data, reservasi, dan autentikasi belum dibuka pada fase ini.
+Endpoint publik mengembalikan HTTP `503` bila koneksi database belum tersedia dan tidak membocorkan detail koneksi ke browser. UI tetap memakai data lokal contoh saat API belum tersedia. Reservasi dan pengelolaan data admin belum dibuka.
 
 ## Keamanan dan batasan
 
 - `DATABASE_URL` hanya dibaca server. Jangan beri prefix `NEXT_PUBLIC_`.
 - Query jadwal memakai parameter SQL; jangan membangun query dari string input pengguna.
-- Belum ada kredensial anggota, reservasi aktif, pembayaran, atau dashboard admin.
+- Session menggunakan cookie `HttpOnly`, `SameSite=Lax`, dan `Secure` pada production; token acak yang diberikan ke browser tidak disimpan mentah di database.
+- Password di-hash menggunakan `scrypt` dari modul crypto Node.js; aplikasi tidak pernah menyimpan password asli.
+- Sebelum deployment publik, tambahkan pembatasan percobaan login dan proses pemulihan akun.
+- Belum ada reservasi aktif, pembayaran, atau dashboard admin.
 - Seed berisi data demo, bukan informasi operasional gym yang terverifikasi.

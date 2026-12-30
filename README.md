@@ -41,5 +41,6 @@ src/        komponen halaman, data contoh, dan helper koneksi database
 - Profil pelatih, area studio, dan kontak.
 - Layout responsif dengan menu mobile.
 - Jadwal, membership, pelatih, dan area studio dapat dimuat melalui API PostgreSQL.
+- Registrasi, login, profil anggota, dan logout dengan database session.
 
-Data contoh UI berada di `src/data/gymData.js`. Ikuti `docs/DATABASE.md` untuk menyiapkan PostgreSQL dan endpoint. Harga, slot, nama pelatih, email, serta jam operasional belum merupakan data operasional WBGYM. Autentikasi dan reservasi online masuk fase berikutnya.
+Data contoh UI berada di `src/data/gymData.js`. Ikuti `docs/DATABASE.md` untuk menyiapkan PostgreSQL dan endpoint. Harga, slot, nama pelatih, email, serta jam operasional belum merupakan data operasional WBGYM. Reservasi dan dashboard admin menjadi lanjutan fase fitur anggota.
